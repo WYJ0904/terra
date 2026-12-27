@@ -1,0 +1,17 @@
+
+.env*
+!.env.example
+.dev.vars*
+.wrangler/
+.venv/
+__pycache__/
+build/
+dist/
+screenshots/
+*.log
+*.jks
+*.pem
+*.key
+*.db
+*.sqlite*
+.DS_Store

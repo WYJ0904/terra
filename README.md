@@ -4,7 +4,7 @@
 
 A custom terrain density function and world preset for Minecraft Java Edition.
 
-[官网](https://www.thewyj.uk/) · [GitHub](https://github.com/WYJ0904/terra) · [MIT](LICENSE) · [第三方致谢](THIRD_PARTY_NOTICES.md)
+[官网](https://thewyj.uk/) · [GitHub](https://github.com/WYJ0904/terra) · [MIT](LICENSE) · [第三方致谢](THIRD_PARTY_NOTICES.md)
 
 ## 使用与验证
 

@@ -1,6 +1,7 @@
 """Build against the locally installed, unobfuscated 26.4.1 client. No downloads."""
 from pathlib import Path
-import json, os, subprocess, zipfile, shutil
+import json, os, subprocess, shutil
+from assemble import write_jar, worldgen
 root=Path(__file__).resolve().parent
 mc=Path(os.environ['APPDATA'])/'.minecraft'
 version='26.4.1-Fabric 0.20.1'
@@ -35,25 +36,15 @@ def build(lab=False):
     else:
         put('fabric.mod.json',dict(schemaVersion=1,id='terra_relief',name='Terra | Relief',version='1.0.0',environment='*',entrypoints={'main':['terra.Terra']},mixins=['relief.mixins.json'],depends={'java':'>=25','minecraft':'=26.4.1','fabricloader':'>=0.20.1'}))
         put('relief.mixins.json',{'required':True,'package':'terra.mixin','compatibilityLevel':'JAVA_25','mixins':['SurfaceHook'],'injectors':{'defaultRequire':1}})
-        with zipfile.ZipFile(client) as z:
-            assert json.loads(z.read('version.json'))['id']=='26.4.1'
-            # Inherit the stock overworld climate router, water settings and dimension references.
-            settings=json.loads(z.read('data/minecraft/worldgen/noise_settings/overworld.json'))
-            preset=json.loads(z.read('data/minecraft/worldgen/world_preset/normal.json'))
-        for name in ('real','wonder'):
-            preset['dimensions']['minecraft:overworld']['generator']['settings']='terra_relief:'+name
-            settings['noise_router']['final_density']={'type':'terra_relief:relief','base':'minecraft:overworld/final_density','wonder':name=='wonder'}
-            put('data/terra_relief/worldgen/world_preset/'+name+'.json',preset)
-            put('data/terra_relief/worldgen/noise_settings/'+name+'.json',settings)
         put('data/minecraft/tags/worldgen/world_preset/normal.json',dict(replace=False,values=['terra_relief:real','terra_relief:wonder']))
         for lang,names in [('zh_cn',['Terra · 写实世界','Terra · 奇观世界']),('en_us',['Terra · Highlands','Terra · Wonders'])]:
             put('assets/terra_relief/lang/'+lang+'.json',{'generator.terra_relief.'+k:v for k,v in zip(('real','wonder'),names)})
     output=root/'build'/('TerraLab.jar' if lab else 'Terra-1.0.0+mc26.4.1.jar')
-    with zipfile.ZipFile(output,'w',zipfile.ZIP_DEFLATED) as z:
-        for f in sorted(dest.rglob('*')):
-            if f.is_file():
-                info=zipfile.ZipInfo(f.relative_to(dest).as_posix())
-                z.writestr(info,f.read_bytes(),compress_type=zipfile.ZIP_DEFLATED)
+    files = {f.relative_to(dest).as_posix(): f.read_bytes() for f in dest.rglob('*') if f.is_file()}
+    if not lab:
+        write_jar(root/'build/terra-core.bin', files)
+        files.update(worldgen(client))
+    write_jar(output, files)
     print(output)
 if __name__=='__main__':
     import sys
